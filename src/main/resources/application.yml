@@ -1,0 +1,48 @@
+#Configurar puerto
+server:
+    port: ${SPRING_SERVER_SOLICITUDES_PORT}
+    servlet:
+        context-path: /msmaestriac
+
+
+# Configuración de la base de datos
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      auto-commit: true
+  
+  jackson:
+    time-zone: "America/Bogota"
+    
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 50000
+        readTimeout: 50000
+        loggerLevel: basic
+
+gestion-estudiantes-docentes:
+  url: http://ms-estudiante-docente-experto:8082/api/
+  resources:
+    docentes-activos: docentes/listar/{estado}
+    obtener-estudiante: estudiantes/informacion-personal/{correo}
+    obtener-docente: docentes/obtener-docente/{identificador}
+    obtener-estudiante-por-id: estudiantes/informacion-personal-estudiante/{idEstudiante}
+
+gestion-asignaturas:
+  url: http://localhost:8021/api/
+  resources:
+    crear-asignaturas-externas: asignaturasExternas
+    obtener-asignatura: asignaturasExternas/obtener-asignatura/{idAsignatura}
+    docentes-asignaturas: asignaturas/docentes-asignaturas
+    asignaturas-adicionar: asignaturas/asignaturas-adicionar/{lista}
+
+mensajeria:
+  url: https://ms-mensajeria:443/maestria-computacion/
+  resources:
+    enviar-email: mensajeria/enviar-email
