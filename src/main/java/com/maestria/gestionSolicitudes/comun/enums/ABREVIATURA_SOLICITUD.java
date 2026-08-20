@@ -31,7 +31,8 @@ public enum ABREVIATURA_SOLICITUD {
     AV_COMI_PR("Aval Práctica Docente"),
     SO_BECA("Solicitud Beca/Descuento"),
     SO_OTRA("Otra"),
-    CER_VOTO("Certificado Votacion");
+    CER_VOTO("Certificado Votacion"),
+    RE_MATR("Revisión de Matrícula");
 
     private final String descripcion;
 

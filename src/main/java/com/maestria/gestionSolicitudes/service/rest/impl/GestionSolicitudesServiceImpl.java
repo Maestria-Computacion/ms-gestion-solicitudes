@@ -301,9 +301,13 @@ public class GestionSolicitudesServiceImpl implements GestionSolicitudesService 
                     // La fecha actual está fuera del rango permitido
                     throw new IllegalArgumentException("El proceso no se puede continuar porque la fecha actual está fuera del rango permitido.");
                 }
+            } else if (tipoSolicitud.getCodigo().equals("RE_MATR")) {
+                // Revisión de Matrícula no requiere firma de tutor, por lo que se avala directamente
+                // al registrarse; de lo contrario nunca llegaría a AVALADA y el coordinador no la vería.
+                solicitud.setEstado(ESTADO_SOLICITUD.AVALADA.getDescripcion());
             } else {
                 solicitud.setEstado(ESTADO_SOLICITUD.RADICADA.getDescripcion());
-            }            
+            }
             solicitud.setRequiereFirmaDirector(datosSolicitud.getRequiereFirmaDirector());
             solicitud.setIdDirector(datosSolicitud.getIdDirector());
             solicitud.setDocumentoFirmado(datosSolicitud.getOficioPdf());
@@ -345,10 +349,15 @@ public class GestionSolicitudesServiceImpl implements GestionSolicitudesService 
             throw e;
         }
         if (registro) {      
-            if(tipoSolicitud.getCodigo().equals("CER_VOTO")){      
+            if(tipoSolicitud.getCodigo().equals("CER_VOTO")){
                 // Crear CompletableFutures para cada correo
                 CompletableFuture<Void> correoEstudiante = enviarCorreoAsincrono(crearEmailRequest(crearDatosEnvioCorreo(registroSolicitud, DESTINATARIO_CORREO.ESTUDIANTE)));
-            }    
+            }
+            else if (tipoSolicitud.getCodigo().equals("RE_MATR")) {
+                // Revisión de Matrícula no involucra tutor/director: se notifica directamente al coordinador.
+                CompletableFuture<Void> correoEstudiante = enviarCorreoAsincrono(crearEmailRequest(crearDatosEnvioCorreo(registroSolicitud, DESTINATARIO_CORREO.ESTUDIANTE)));
+                CompletableFuture<Void> correoCoordinador = enviarCorreoAsincrono(crearEmailRequest(crearDatosEnvioCorreo(registroSolicitud, DESTINATARIO_CORREO.COORDINADOR)));
+            }
             else{
                 CompletableFuture<Void> correoEstudiante = enviarCorreoAsincrono(crearEmailRequest(crearDatosEnvioCorreo(registroSolicitud, DESTINATARIO_CORREO.ESTUDIANTE)));
                 CompletableFuture<Void> correoTutor = enviarCorreoAsincrono(crearEmailRequest(crearDatosEnvioCorreo(registroSolicitud, DESTINATARIO_CORREO.TUTOR)));
@@ -579,6 +588,11 @@ public class GestionSolicitudesServiceImpl implements GestionSolicitudesService 
                 }
                 break;
 
+            case "RE_MATR":
+                // No requiere datos estructurados propios: el contenido va en el oficio PDF firmado.
+                logger.info("Se registró la solicitud de revisión de matrícula satisfactoriamente.");
+                registro = true;
+                break;
 
             default:
                 logger.info("No se encontro el tipo de solicitud a registrar.");
